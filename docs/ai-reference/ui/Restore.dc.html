@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relais — restaurer des fichiers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0064D2}a:hover{color:#004FA8}
+button,input{font:inherit;cursor:default}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; padding: 28px 24px; background: #CDD3DC; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-size: 13px; color: #1D1D1F">
+  <div style="max-width: 1232px; margin: 0 auto; border-radius: 14px; background: #FFFFFF; overflow: hidden; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.22), 0 22px 60px rgba(20,30,50,0.32)">
+
+    <!-- Barre de titre + barre d'outils unifiée -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; background: #F6F6F8; border-bottom: 0.5px solid rgba(0,0,0,0.12)">
+      <div style="display: flex; gap: 8px; padding-right: 8px" aria-hidden="true">
+        <span style="width: 12px; height: 12px; border-radius: 6px; background: #FF5F57; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15)"></span>
+        <span style="width: 12px; height: 12px; border-radius: 6px; background: #FEBC2E; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15)"></span>
+        <span style="width: 12px; height: 12px; border-radius: 6px; background: #28C840; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15)"></span>
+      </div>
+      <div style="display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0">
+        <span style="font-size: 15px; font-weight: 600">Restaurer des fichiers</span>
+        <span style="font-size: 11px; color: #5E5E63">Projets › Alimentation-48V</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+        <div role="group" aria-label="Filtrer" style="display: flex; padding: 2px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14), 0 1px 2px rgba(0,0,0,0.06)">
+          <button onClick="{{showAll}}" style="height: 28px; padding: 0 14px; border: 0; border-radius: 14px; font-size: 12px; background: {{segAllBg}}; color: {{segAllFg}}">Tous</button>
+          <button onClick="{{showDeleted}}" style="height: 28px; padding: 0 14px; border: 0; border-radius: 14px; font-size: 12px; background: {{segDelBg}}; color: {{segDelFg}}">Supprimés</button>
+        </div>
+        <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14), 0 1px 2px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 6px; font-size: 12px; color: #1D1D1F">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg>
+          <span>État au : Maintenant</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <label style="height: 32px; width: 200px; padding: 0 12px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14), 0 1px 2px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 6px; color: #5E5E63">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+          <input type="search" placeholder="Rechercher" aria-label="Rechercher" style="border: 0; outline: none; background: transparent; width: 100%; font-size: 13px; color: #1D1D1F">
+        </label>
+      </div>
+    </div>
+
+    <!-- Corps : barre latérale · table · inspecteur -->
+    <div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 640px">
+
+      <!-- Barre latérale flottante -->
+      <div style="flex: 1 1 210px; max-width: 100%; padding: 10px; box-sizing: border-box; background: #FFFFFF">
+        <nav aria-label="Emplacements" style="height: 100%; box-sizing: border-box; padding: 10px 8px; border-radius: 12px; background: #EEEFF2; display: flex; flex-direction: column; gap: 2px">
+          <div style="padding: 4px 8px 6px; font-size: 11px; font-weight: 600; color: #5E5E63">Dossiers synchronisés</div>
+          <button style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: #1D1D1F; text-align: left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0064D2" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <span style="flex: 1">Documents</span><span style="font-size: 11px; color: #5E5E63">1 284</span>
+          </button>
+          <button aria-current="true" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: rgba(0,0,0,0.09); color: #1D1D1F; text-align: left; font-weight: 500">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0064D2" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <span style="flex: 1">Projets</span><span style="font-size: 11px; color: #5E5E63">3 917</span>
+          </button>
+          <button style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: #1D1D1F; text-align: left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0064D2" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <span style="flex: 1">Photos</span><span style="font-size: 11px; color: #5E5E63">12 406</span>
+          </button>
+          <div style="padding: 14px 8px 6px; font-size: 11px; font-weight: 600; color: #5E5E63">NAS</div>
+          <button onClick="{{showDeleted}}" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: #1D1D1F; text-align: left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#636366" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+            <span style="flex: 1">Corbeille</span><span style="font-size: 11px; color: #5E5E63">37</span>
+          </button>
+          <button style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: #1D1D1F; text-align: left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#636366" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect><path d="M7.5 7.5h.01M7.5 16.5h.01"></path></svg>
+            <span style="flex: 1">nas.local</span>
+          </button>
+          <div style="flex: 1"></div>
+          <div style="padding: 8px; font-size: 11px; line-height: 1.4; color: #5E5E63">Versions conservées 30 jours · 32 versions max par fichier</div>
+        </nav>
+      </div>
+
+      <!-- Table des fichiers -->
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; padding: 10px 0">
+        <div style="overflow-x: auto; flex: 1">
+          <div role="table" aria-label="Fichiers" style="min-width: 560px">
+            <div role="row" style="display: grid; grid-template-columns: minmax(220px, 1fr) 150px 80px 64px; align-items: center; height: 28px; padding: 0 16px; font-size: 11px; font-weight: 500; color: #5E5E63; border-bottom: 0.5px solid rgba(0,0,0,0.12)">
+              <span role="columnheader">Nom</span>
+              <span role="columnheader">Modifié le</span>
+              <span role="columnheader" style="text-align: right">Taille</span>
+              <span role="columnheader" style="text-align: right">Versions</span>
+            </div>
+            <div style="padding: 4px 8px; display: flex; flex-direction: column">
+              <sc-for list="{{rows}}" as="f" hint-placeholder-count="7">
+                <button role="row" onClick="{{f.pick}}" style="display: grid; grid-template-columns: minmax(220px, 1fr) 150px 80px 64px; align-items: center; height: 30px; padding: 0 8px; border: 0; border-radius: 6px; text-align: left; font-size: 13px; background: {{f.bg}}; color: {{f.fg}}">
+                  <span role="cell" style="display: flex; align-items: center; gap: 8px; min-width: 0">
+                    <svg width="15" height="18" viewBox="0 0 22 26" fill="none" aria-hidden="true"><path d="M3 1.5h10l6 6v17H3z" fill="#FFFFFF" stroke="#8E8E93"></path><path d="M13 1.5v6h6" stroke="#8E8E93"></path></svg>
+                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span>
+                    <sc-if value="{{f.del}}" hint-placeholder-val="{{false}}">
+                      <span style="flex: none; padding: 1px 7px; border-radius: 8px; font-size: 10px; font-weight: 600; background: {{f.badgeBg}}; color: {{f.badgeFg}}">Supprimé</span>
+                    </sc-if>
+                  </span>
+                  <span role="cell" style="font-size: 12px; color: {{f.sub}}">{{f.date}}</span>
+                  <span role="cell" style="font-size: 12px; text-align: right; color: {{f.sub}}">{{f.size}}</span>
+                  <span role="cell" style="font-size: 12px; text-align: right; color: {{f.sub}}">{{f.nv}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <!-- Barre d'état -->
+        <div style="display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 6px 16px 0; border-top: 0.5px solid rgba(0,0,0,0.1); font-size: 11px; color: #5E5E63">
+          <sc-if value="{{hasDone}}" hint-placeholder-val="{{false}}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E7B34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8 5.2-5.6"></path></svg>
+            <span style="color: #1E7B34">{{done}}</span>
+          </sc-if>
+          <sc-if value="{{noDone}}" hint-placeholder-val="{{true}}">
+            <span>{{countLine}}</span>
+          </sc-if>
+        </div>
+      </div>
+
+      <!-- Inspecteur -->
+      <aside aria-label="Historique des versions" style="flex: 1 1 290px; max-width: 100%; box-sizing: border-box; padding: 18px 18px 16px; border-left: 0.5px solid rgba(0,0,0,0.1); background: #FAFAFB; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg width="40" height="48" viewBox="0 0 22 26" fill="none" aria-hidden="true"><path d="M3 1.5h10l6 6v17H3z" fill="#FFFFFF" stroke="#AEAEB2" stroke-width="0.8"></path><path d="M13 1.5v6h6" stroke="#AEAEB2" stroke-width="0.8"></path></svg>
+          <div style="min-width: 0">
+            <div style="font-size: 14px; font-weight: 600; word-break: break-all">{{cur.name}}</div>
+            <div style="font-size: 11px; color: #5E5E63">{{cur.size}} · {{cur.nv}} versions</div>
+          </div>
+        </div>
+
+        <sc-if value="{{cur.del}}" hint-placeholder-val="{{false}}">
+          <div style="padding: 10px 12px; border-radius: 10px; background: #FDF1E6; font-size: 12px; line-height: 1.4; color: #6B3200">Supprimé le {{cur.date}} depuis Mac mini (bureau). Conservé encore 27 jours dans la corbeille du NAS.</div>
+        </sc-if>
+
+        <div style="font-size: 11px; font-weight: 600; color: #5E5E63">Historique des versions</div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{versions}}" as="v" hint-placeholder-count="5">
+            <button onClick="{{v.pick}}" style="display: flex; align-items: stretch; gap: 10px; padding: 0 10px; border: 0; border-radius: 8px; text-align: left; color: #1D1D1F; background: {{v.bg}}">
+              <span style="display: flex; flex-direction: column; align-items: center; width: 10px; padding-top: 12px" aria-hidden="true">
+                <span style="width: 9px; height: 9px; flex: none; border-radius: 5px; box-sizing: border-box; background: {{v.dotBg}}; border: 1.5px solid {{v.dotBorder}}"></span>
+                <span style="flex: 1; width: 1.5px; margin-top: 3px; background: {{v.line}}"></span>
+              </span>
+              <span style="flex: 1; padding: 8px 0">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: {{v.weight}}">
+                  {{v.when}}
+                  <sc-if value="{{v.isCurrent}}" hint-placeholder-val="{{false}}"><span style="padding: 1px 6px; border-radius: 7px; background: rgba(0,0,0,0.07); font-size: 10px; font-weight: 600; color: #3A3A3C">Actuelle</span></sc-if>
+                </span>
+                <span style="display: block; font-size: 11px; color: #5E5E63">{{v.size}} · {{v.dev}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="flex: 1"></div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button onClick="{{restore}}" disabled="{{primaryDisabled}}" style="height: 32px; border: 0; border-radius: 16px; font-size: 13px; font-weight: 500; background: {{primaryBg}}; color: {{primaryFg}}">{{primaryLabel}}</button>
+          <div style="display: flex; gap: 8px">
+            <button style="flex: 1; height: 30px; border: 0; border-radius: 15px; background: rgba(0,0,0,0.07); color: #1D1D1F; font-size: 12px">Enregistrer une copie…</button>
+            <button aria-label="Coup d’œil" title="Coup d’œil (espace)" style="width: 40px; height: 30px; border: 0; border-radius: 15px; background: rgba(0,0,0,0.07); color: #1D1D1F; display: flex; align-items: center; justify-content: center">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const filtre = s.filtre || 'tous';
+    const selId = s.sel || 'f1';
+    const selV = s.selV || 0;
+    const V = (when, size, dev) => ({ when: when, size: size, dev: dev });
+    const files = [
+      { id: 'f1', name: 'Schéma_alim_v3.SchDoc', date: 'Aujourd’hui, 14:12', size: '41,0 Mo', nv: '12', del: false,
+        versions: [V('Aujourd’hui, 14:12', '41,0 Mo', 'MacBook Pro'), V('Aujourd’hui, 11:03', '40,7 Mo', 'MacBook Pro'), V('Hier, 18:47', '40,2 Mo', 'Mac mini (bureau)'), V('Hier, 09:30', '39,9 Mo', 'Mac mini (bureau)'), V('6 oct. 2026, 16:21', '39,8 Mo', 'MacBook Pro')] },
+      { id: 'f2', name: 'PCB_alim_v3.PcbDoc', date: 'Aujourd’hui, 11:40', size: '88,6 Mo', nv: '9', del: false,
+        versions: [V('Aujourd’hui, 11:40', '88,6 Mo', 'MacBook Pro'), V('Hier, 19:02', '87,1 Mo', 'Mac mini (bureau)'), V('7 oct. 2026, 15:44', '85,9 Mo', 'Mac mini (bureau)'), V('5 oct. 2026, 10:10', '81,3 Mo', 'MacBook Pro')] },
+      { id: 'f3', name: 'BOM_alim_v3.xlsx', date: 'Hier, 17:05', size: '214 Ko', nv: '6', del: false,
+        versions: [V('Hier, 17:05', '214 Ko', 'Mac mini (bureau)'), V('Hier, 10:31', '209 Ko', 'MacBook Pro'), V('6 oct. 2026, 18:00', '198 Ko', 'MacBook Pro')] },
+      { id: 'f4', name: 'Notes_essais.md', date: '7 oct. 2026, 10:22', size: '12 Ko', nv: '4', del: false,
+        versions: [V('7 oct. 2026, 10:22', '12 Ko', 'MacBook Pro'), V('5 oct. 2026, 17:48', '9 Ko', 'MacBook Pro')] },
+      { id: 'f5', name: 'LM5146_datasheet.pdf', date: '2 oct. 2026, 08:51', size: '3,1 Mo', nv: '1', del: false,
+        versions: [V('2 oct. 2026, 08:51', '3,1 Mo', 'Mac mini (bureau)')] },
+      { id: 'f6', name: 'Schéma_alim_v2.SchDoc', date: '6 oct. 2026, 09:14', size: '39,8 Mo', nv: '18', del: true,
+        versions: [V('6 oct. 2026, 09:13', '39,8 Mo', 'Mac mini (bureau)'), V('4 oct. 2026, 16:30', '39,5 Mo', 'MacBook Pro'), V('1 oct. 2026, 11:12', '38,0 Mo', 'MacBook Pro')] },
+      { id: 'f7', name: 'Gerber_alim_v2.zip', date: '6 oct. 2026, 09:14', size: '5,4 Mo', nv: '2', del: true,
+        versions: [V('6 oct. 2026, 09:10', '5,4 Mo', 'Mac mini (bureau)'), V('4 oct. 2026, 16:42', '5,3 Mo', 'MacBook Pro')] }
+    ];
+    const shown = files.filter((f) => filtre === 'tous' || f.del);
+    const rows = shown.map((f, i) => {
+      const on = f.id === selId;
+      return Object.assign({}, f, {
+        bg: on ? '#0064D2' : (i % 2 ? '#F5F5F7' : '#FFFFFF'),
+        fg: on ? '#FFFFFF' : (f.del ? '#6E6E73' : '#1D1D1F'),
+        sub: on ? 'rgba(255,255,255,0.88)' : '#5E5E63',
+        badgeBg: on ? 'rgba(255,255,255,0.24)' : '#FCE8E6',
+        badgeFg: on ? '#FFFFFF' : '#A1251B',
+        pick: () => this.setState({ sel: f.id, selV: 0, done: null })
+      });
+    });
+    const cur = files.find((f) => f.id === selId) || files[0];
+    const last = cur.versions.length - 1;
+    const versions = cur.versions.map((v, j) => {
+      const on = j === selV;
+      return Object.assign({}, v, {
+        isCurrent: j === 0 && !cur.del,
+        bg: on ? '#E3EDFB' : 'transparent',
+        weight: on ? '600' : '400',
+        dotBg: on ? '#0064D2' : '#FFFFFF',
+        dotBorder: on ? '#0064D2' : '#AEAEB2',
+        line: j === last ? 'transparent' : '#D1D1D6',
+        pick: () => this.setState({ selV: j, done: null })
+      });
+    });
+    const atCurrent = !cur.del && selV === 0;
+    const picked = cur.versions[selV] || cur.versions[0];
+    const delCount = files.filter((f) => f.del).length;
+    return {
+      rows: rows,
+      cur: cur,
+      versions: versions,
+      segAllBg: filtre === 'tous' ? '#0064D2' : 'transparent',
+      segAllFg: filtre === 'tous' ? '#FFFFFF' : '#1D1D1F',
+      segDelBg: filtre === 'supprimes' ? '#0064D2' : 'transparent',
+      segDelFg: filtre === 'supprimes' ? '#FFFFFF' : '#1D1D1F',
+      showAll: () => this.setState({ filtre: 'tous', done: null }),
+      showDeleted: () => this.setState({ filtre: 'supprimes', sel: 'f6', selV: 0, done: null }),
+      primaryLabel: cur.del ? 'Récupérer' : (atCurrent ? 'Version actuelle' : 'Restaurer cette version'),
+      primaryDisabled: atCurrent,
+      primaryBg: atCurrent ? '#E5E5EA' : '#0064D2',
+      primaryFg: atCurrent ? '#8E8E93' : '#FFFFFF',
+      restore: () => this.setState({ done: cur.del ? cur.name + ' récupéré dans Projets › Alimentation-48V' : 'Version du ' + picked.when + ' restaurée · la précédente reste dans l’historique' }),
+      hasDone: !!s.done,
+      noDone: !s.done,
+      done: s.done || '',
+      countLine: shown.length + ' éléments · ' + delCount + ' supprimés récemment'
+    };
+  }
+}
+</script>
+</body>
+</html>

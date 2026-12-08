@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relais — menu de barre d’état</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0064D2}a:hover{color:#004FA8}
+button{font:inherit;cursor:default}
+</style>
+</helmet>
+<div style="width: 760px; height: 760px; position: relative; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-size: 13px; color: #1D1D1F; background: linear-gradient(165deg, #5B6F8C 0%, #34425A 60%, #273246 100%)">
+
+  <!-- Barre des menus (transparente, macOS 26) -->
+  <div style="position: absolute; top: 0; left: 0; right: 0; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; color: #FFFFFF; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.25)">
+    <div style="display: flex; align-items: center; gap: 18px">
+      <span style="font-weight: 700">Finder</span>
+      <span>Fichier</span>
+      <span>Édition</span>
+      <span>Présentation</span>
+      <span>Aller</span>
+      <span>Fenêtre</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px">
+      <button aria-label="Relais" style="height: 22px; padding: 0 7px; display: flex; align-items: center; border: 0; border-radius: 6px; background: rgba(255,255,255,0.28); color: #FFFFFF">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.3a3.6 3.6 0 0 0-.1 7.2z"></path><sc-if value="{{isSync}}" hint-placeholder-val="{{true}}"><path d="M9.6 14.2a2.5 2.5 0 0 1 4.5-1.4M14.4 14.6a2.5 2.5 0 0 1-4.5 1.4"></path></sc-if><sc-if value="{{isOk}}" hint-placeholder-val="{{false}}"><path d="M9.6 14.4l1.8 1.8 3.2-3.4"></path></sc-if><sc-if value="{{isPause}}" hint-placeholder-val="{{false}}"><path d="M10.6 12.6v3.4M13.4 12.6v3.4"></path></sc-if><sc-if value="{{isErr}}" hint-placeholder-val="{{false}}"><path d="M12 11.8v2.6M12 16.4v.2"></path></sc-if></svg>
+      </button>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 9.5a13 13 0 0 1 18 0"></path><path d="M6.2 13a8.5 8.5 0 0 1 11.6 0"></path><path d="M9.3 16.4a4 4 0 0 1 5.4 0"></path><circle cx="12" cy="19.4" r="0.6" fill="currentColor"></circle></svg>
+      <svg width="26" height="14" viewBox="0 0 26 14" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="21.5" height="12.5" rx="3.5" stroke="currentColor" stroke-width="1.3" opacity="0.6"></rect><rect x="2.5" y="2.5" width="14" height="9" rx="2" fill="currentColor"></rect><path d="M23.8 4.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.6"></path></svg>
+      <span style="font-weight: 500">ven. 9 oct.  14:32</span>
+    </div>
+  </div>
+
+  <!-- Fenêtre MenuBarExtra (.window) -->
+  <div style="position: absolute; top: 34px; right: 168px; width: 340px; border-radius: 16px; background: rgba(246,246,248,0.86); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); border: 0.5px solid rgba(255,255,255,0.6); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.18), 0 18px 50px rgba(0,0,0,0.38); overflow: hidden">
+
+    <!-- En-tête -->
+    <div style="display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 14px">
+      <div style="width: 32px; height: 32px; flex: none; border-radius: 8px; background: #0064D2; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 18.5h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.3a3.6 3.6 0 0 0-.1 7.2z"></path><path d="M9.6 14.2a2.5 2.5 0 0 1 4.5-1.4M14.4 14.6a2.5 2.5 0 0 1-4.5 1.4"></path></svg>
+      </div>
+      <div style="flex: 1; min-width: 0">
+        <div style="font-weight: 600; font-size: 13px">Relais</div>
+        <div style="font-size: 11px; color: #5E5E63">{{statusLine}}</div>
+      </div>
+      <div style="display: flex; gap: 2px">
+        <button aria-label="Ouvrir le dossier Relais dans le Finder" title="Ouvrir dans le Finder" style="width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #3A3A3C; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        </button>
+        <a href="Restore.dc.html" aria-label="Restaurer des fichiers" title="Restaurer des fichiers…" style="width: 30px; height: 30px; border-radius: 8px; color: #3A3A3C; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg>
+        </a>
+        <button aria-label="Plus d’options" title="Réglages, journal, quitter" style="width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #3A3A3C; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"></circle><circle cx="8" cy="12" r="0.9" fill="currentColor"></circle><circle cx="12" cy="12" r="0.9" fill="currentColor"></circle><circle cx="16" cy="12" r="0.9" fill="currentColor"></circle></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Carte d'état -->
+    <div style="margin: 0 10px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.78); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08)">
+      <sc-if value="{{isSync}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0064D2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 3.5V7h3.5"></path><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20.5V17h-3.5"></path></svg>
+            <span style="font-weight: 600">Envoi de 3 éléments</span>
+          </div>
+          <div style="font-size: 11px; color: #5E5E63">Schéma_alim_v3.SchDoc — 18,2 Mo sur 41,0 Mo</div>
+          <div style="height: 5px; border-radius: 3px; background: rgba(0,0,0,0.09); overflow: hidden">
+            <div style="width: 44%; height: 100%; border-radius: 3px; background: #007AFF"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #5E5E63">
+            <span>12,4 Mo/s</span>
+            <span>Environ 2 min restantes</span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{isOk}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E7B34" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8 5.2-5.6"></path></svg>
+          <div>
+            <div style="font-weight: 600">Tout est à jour</div>
+            <div style="font-size: 11px; color: #5E5E63">Dernière synchronisation il y a 2 min · 1 284 fichiers</div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{isPause}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#636366" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></svg>
+          <div style="flex: 1">
+            <div style="font-weight: 600">Synchronisation suspendue</div>
+            <div style="font-size: 11px; color: #5E5E63">Reprise automatique à 15:30</div>
+          </div>
+          <button onClick="{{resume}}" style="height: 24px; padding: 0 12px; border: 0; border-radius: 12px; background: #0064D2; color: #FFFFFF; font-size: 12px; font-weight: 500">Reprendre</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{isErr}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: flex-start; gap: 10px">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B85600" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5L2.5 20h19z"></path><path d="M12 10v4.5M12 17.2v.3"></path></svg>
+            <div>
+              <div style="font-weight: 600">Conflit sur BOM_alim_v3.xlsx</div>
+              <div style="font-size: 11px; color: #5E5E63">Modifié sur ce Mac et sur Mac mini (bureau) depuis la dernière synchronisation.</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end">
+            <button onClick="{{resolve}}" style="height: 24px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(0,0,0,0.07); color: #1D1D1F; font-size: 12px">Garder les deux</button>
+            <button onClick="{{resolve}}" style="height: 24px; padding: 0 12px; border: 0; border-radius: 12px; background: #0064D2; color: #FFFFFF; font-size: 12px; font-weight: 500">Comparer…</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- Activité récente -->
+    <div style="padding: 14px 14px 4px; font-size: 11px; font-weight: 600; color: #5E5E63">Activité récente</div>
+    <div style="display: flex; flex-direction: column; padding: 0 6px">
+      <sc-for list="{{recent}}" as="r" hint-placeholder-count="5">
+        <button style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: #1D1D1F">
+          <svg width="22" height="26" viewBox="0 0 22 26" fill="none" aria-hidden="true"><path d="M3 1.5h10l6 6v17H3z" fill="#FFFFFF" stroke="#AEAEB2"></path><path d="M13 1.5v6h6" stroke="#AEAEB2"></path></svg>
+          <div style="flex: 1; min-width: 0">
+            <div style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</div>
+            <div style="font-size: 11px; color: #5E5E63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.where}} · {{r.when}}</div>
+          </div>
+          <sc-if value="{{r.isUp}}" hint-placeholder-val="{{true}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0064D2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Envoyé"><path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"></path></svg>
+          </sc-if>
+          <sc-if value="{{r.isDown}}" hint-placeholder-val="{{false}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E7B34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Reçu"><path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"></path></svg>
+          </sc-if>
+          <sc-if value="{{r.isDel}}" hint-placeholder-val="{{false}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#636366" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Supprimé"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+          </sc-if>
+        </button>
+      </sc-for>
+    </div>
+
+    <!-- Pied : NAS + pause -->
+    <div style="margin-top: 8px; border-top: 0.5px solid rgba(0,0,0,0.12); padding: 10px 12px 12px 14px; display: flex; align-items: center; gap: 10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A3A3C" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect><path d="M7.5 7.5h.01M7.5 16.5h.01"></path></svg>
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 12px; font-weight: 500">nas.local</div>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #5E5E63">
+          <div style="width: 56px; height: 4px; border-radius: 2px; background: rgba(0,0,0,0.1); overflow: hidden"><div style="width: 21%; height: 100%; background: #636366"></div></div>
+          <span>412 Go sur 2 To</span>
+        </div>
+      </div>
+      <button onClick="{{togglePause}}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; background: rgba(0,0,0,0.07); color: #1D1D1F; font-size: 12px; display: flex; align-items: center; gap: 6px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"></path></svg>
+        <span>{{pauseLabel}}</span>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["sync","ajour","pause","erreur"],"default":"sync"},"$preview":{"width":760,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const etat = (this.state && this.state.etat) || this.props.etat || 'sync';
+    const lines = { sync: 'Synchronisation en cours…', ajour: 'À jour', pause: 'En pause', erreur: '1 conflit à résoudre' };
+    const recent = [
+      { name: 'Schéma_alim_v3.SchDoc', where: 'Projets › Alimentation-48V', when: 'en cours', k: 'up' },
+      { name: 'PCB_alim_v3.PcbDoc', where: 'Projets › Alimentation-48V', when: 'il y a 3 min', k: 'up' },
+      { name: 'BOM_alim_v3.xlsx', where: 'Projets › Alimentation-48V', when: 'il y a 12 min', k: 'down' },
+      { name: 'Devis_octobre.pdf', where: 'Documents › Administratif', when: 'il y a 1 h', k: 'down' },
+      { name: 'Gerber_alim_v2.zip', where: 'Projets › Alimentation-48V', when: 'hier', k: 'del' }
+    ].map((r) => Object.assign({}, r, { isUp: r.k === 'up', isDown: r.k === 'down', isDel: r.k === 'del' }));
+    return {
+      isSync: etat === 'sync',
+      isOk: etat === 'ajour',
+      isPause: etat === 'pause',
+      isErr: etat === 'erreur',
+      statusLine: lines[etat] || lines.sync,
+      pauseLabel: etat === 'pause' ? 'Reprendre' : 'Suspendre',
+      togglePause: () => this.setState({ etat: etat === 'pause' ? 'sync' : 'pause' }),
+      resume: () => this.setState({ etat: 'sync' }),
+      resolve: () => this.setState({ etat: 'ajour' }),
+      recent
+    };
+  }
+}
+</script>
+</body>
+</html>

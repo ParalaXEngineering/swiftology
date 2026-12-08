@@ -1,0 +1,4 @@
+// Defaults; override locally in Local.xcconfig (gitignored, see Local.xcconfig.example).
+PRODUCT_BUNDLE_PREFIX = ParalaX-Engineering
+DEVELOPMENT_TEAM = Y249C778VX
+#include? "Local.xcconfig"

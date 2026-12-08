@@ -1,0 +1,10 @@
+__pycache__/
+.DS_Store
+xcuserdata/
+.build/
+.claude/worktrees/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+Local.xcconfig
+graphify-out/
+tools/captures/

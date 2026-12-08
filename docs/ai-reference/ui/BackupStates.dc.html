@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relais — états d’une sauvegarde</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0064D2}a:hover{color:#004FA8}
+</style>
+</helmet>
+<div style="width: 1280px; height: 940px; box-sizing: border-box; padding: 40px 44px; background: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; color: #1D1D1F; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; align-items: flex-end; gap: 24px">
+    <div style="flex: 1">
+      <div style="font-size: 24px; font-weight: 700">Les 13 états d’une sauvegarde</div>
+      <div style="font-size: 13px; color: #5E5E63; margin-top: 4px; max-width: 760px">Chaque état a sa formulation dans la liste, sa couleur et un type de progression. Règle d’honnêteté : un pourcentage seulement quand le total est connu ; sinon une barre indéterminée et le compte réel.</div>
+    </div>
+    <div style="display: flex; gap: 14px; font-size: 12px; color: #3A3A3C">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0064D2"></span>En cours</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #B85600"></span>Attention</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #1E7B34"></span>À jour</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #B3261E"></span>Bloqué</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #636366"></span>Inactif</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+    <sc-for list="{{states}}" as="s" hint-placeholder-count="13">
+      <div style="padding: 14px; border-radius: 12px; background: {{s.bg}}; display: flex; flex-direction: column; gap: 8px; min-height: 168px; box-sizing: border-box">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="font-size: 11px; font-weight: 700; color: #5E5E63; font-variant-numeric: tabular-nums">{{s.n}}</span>
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: {{s.fg}}"></span>
+          <span style="font-size: 14px; font-weight: 600">{{s.title}}</span>
+        </div>
+        <div style="font-size: 11px; color: {{s.fg}}; font-weight: 600">Liste : « {{s.side}} »</div>
+        <div style="font-size: 12px; line-height: 1.45; color: #3A3A3C; flex: 1">{{s.shows}}</div>
+        <div style="display: flex; flex-direction: column; gap: 5px">
+          <sc-if value="{{s.isIndet}}" hint-placeholder-val="{{false}}">
+            <div style="position: relative; height: 4px; border-radius: 2px; background: rgba(0,0,0,0.08); overflow: hidden"><span style="position: absolute; left: 30%; width: 30%; top: 0; bottom: 0; border-radius: 2px; background: #0064D2"></span></div>
+          </sc-if>
+          <sc-if value="{{s.isBar}}" hint-placeholder-val="{{false}}">
+            <div style="height: 4px; border-radius: 2px; background: rgba(0,0,0,0.08); overflow: hidden"><div style="width: 42%; height: 100%; background: {{s.fg}}"></div></div>
+          </sc-if>
+          <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.3px; color: #5E5E63; text-transform: uppercase">{{s.progress}}</span>
+        </div>
+      </div>
+    </sc-for>
+    <div style="padding: 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px #E0E0E5; display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.45; color: #3A3A3C">
+      <div style="font-size: 14px; font-weight: 600; color: #1D1D1F">Si le moteur ne donne que la phase</div>
+      <div>Toujours affichés : nom de la phase, temps écoulé, dernière activité observée et barre indéterminée.</div>
+      <div>Si aucune activité n’est observée depuis plus de 60 s : « Aucune activité depuis 1 min · Relais attend une réponse du NAS ».</div>
+      <div style="color: #B3261E">Jamais « Envoi de 0 éléments » pendant une comparaison.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = { blue: ['#0064D2', '#EEF4FD'], orange: ['#B85600', '#FDF1E6'], green: ['#1E7B34', '#EAF5EC'], red: ['#B3261E', '#FCECEA'], grey: ['#636366', '#F2F2F4'] };
+    const P = { indet: 'Indéterminée + compteur réel', bar: 'Déterminée · total connu', none: 'Aucune progression' };
+    const raw = [
+      ['grey', 'À l’arrêt', 'À l’arrêt', 'Tâche enregistrée mais désactivée. Date de la dernière sauvegarde, bouton « Activer et démarrer ».', 'none'],
+      ['blue', 'Analyse du Mac', 'Analyse du dossier Mac', 'Temps écoulé, éléments examinés, dossier en cours, dernière activité.', 'indet'],
+      ['blue', 'Lecture du NAS', 'Lecture des dossiers du NAS', 'Temps écoulé, dossiers lus, dossier NAS en cours, dernière activité.', 'indet'],
+      ['blue', 'Comparaison', 'Comparaison avec le NAS', 'Éléments comparés et différences trouvées jusqu’ici. « Rien n’est encore envoyé. »', 'indet'],
+      ['blue', 'Vérification', 'Vérification du contenu', 'Fichiers de même taille et date, lus pour comparaison. Fichiers vérifiés sur N et octets lus.', 'bar'],
+      ['orange', 'Confirmation', 'Attend votre confirmation', 'Nombre de suppressions et de remplacements, seuil choisi, extrait de la liste. Bandeau visible depuis les autres tâches.', 'none'],
+      ['blue', 'Téléchargement iCloud', 'Téléchargement depuis iCloud', 'Fichier téléchargé, octets, débit, fichiers iCloud restants.', 'bar'],
+      ['blue', 'Envoi', 'Envoi de fichiers', 'Fichiers envoyés, dossiers créés, remplacements, suppressions séparés. Octets, débit, temps restant.', 'bar'],
+      ['blue', 'Suppression / remplacement', 'Suppression de fichiers sur le NAS', 'Sa propre progression en nombre d’opérations, sans octets ni débit.', 'bar'],
+      ['grey', 'En pause', 'En pause', 'Heure et phase de la mise en pause, ce qui est fait et ce qui reste. Bouton « Reprendre ».', 'none'],
+      ['orange', 'NAS injoignable', 'NAS injoignable · nouvel essai dans 4 min', 'Dernier contact, nombre de tentatives, prochaine tentative. Bouton « Réessayer maintenant ».', 'none'],
+      ['green', 'À jour', 'À jour', 'Heure et durée du dernier passage, éléments vérifiés, transferts effectués.', 'none'],
+      ['red', 'Problème', 'Sauvegarde bloquée', 'Cause en clair, précision que rien n’a été modifié, liens vers Problèmes et « Réessayer ».', 'none']
+    ];
+    return {
+      states: raw.map((r, i) => ({ n: String(i + 1).padStart(2, '0'), fg: T[r[0]][0], bg: T[r[0]][1], title: r[1], side: r[2], shows: r[3], progress: P[r[4]], isIndet: r[4] === 'indet', isBar: r[4] === 'bar' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

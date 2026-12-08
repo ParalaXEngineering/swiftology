@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relais — Sauvegardes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0064D2}a:hover{color:#004FA8}
+button,input{font:inherit;cursor:default}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,monospace}
+@keyframes relais-spin{to{transform:rotate(360deg)}}
+@keyframes relais-indet{0%{left:-35%}100%{left:100%}}
+.spin{animation:relais-spin 1.6s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+.indet{position:absolute;top:0;bottom:0;width:35%;border-radius:3px;background:#0064D2;animation:relais-indet 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.spin,.indet{animation:none}.indet{left:0;width:100%;opacity:.35}}
+</style>
+</helmet>
+<div style="min-height: 980px; box-sizing: border-box; padding: 28px 16px; background: #CDD3DC; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-size: 13px; color: #1D1D1F">
+  <div style="max-width: 1100px; margin: 0 auto; border-radius: 14px; background: #FFFFFF; overflow: hidden; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.22), 0 22px 60px rgba(20,30,50,0.32)">
+
+    <!-- Barre de titre -->
+    <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; background: #F6F6F8; border-bottom: 0.5px solid rgba(0,0,0,0.12)">
+      <div style="display: flex; gap: 8px" aria-hidden="true">
+        <span style="width: 12px; height: 12px; border-radius: 6px; background: #FF5F57; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center"><sc-if value="{{dirty}}" hint-placeholder-val="{{false}}"><span style="width: 4px; height: 4px; border-radius: 2px; background: #7A1D14"></span></sc-if></span>
+        <span style="width: 12px; height: 12px; border-radius: 6px; background: #FEBC2E; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15)"></span>
+        <span style="width: 12px; height: 12px; border-radius: 6px; background: #28C840; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.15)"></span>
+      </div>
+      <span style="font-size: 15px; font-weight: 600">Sauvegardes</span>
+      <sc-if value="{{dirty}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #5E5E63">— Modifié</span></sc-if>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 860px">
+
+      <!-- ============ Barre latérale ============ -->
+      <div style="flex: 1 1 250px; max-width: 100%; padding: 10px; box-sizing: border-box">
+        <nav aria-label="Liste des sauvegardes" style="height: 100%; box-sizing: border-box; padding: 10px 8px; border-radius: 12px; background: #EEEFF2; display: flex; flex-direction: column; gap: 4px">
+          <button style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; margin-bottom: 8px; border: 0; border-radius: 8px; background: #0064D2; color: #FFFFFF; font-size: 13px; font-weight: 500">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"></path></svg>
+            Nouvelle sauvegarde
+          </button>
+          <div style="padding: 2px 8px 4px; font-size: 11px; font-weight: 600; color: #5E5E63">Sauvegardes de ce Mac</div>
+          <sc-for list="{{tasks}}" as="t" hint-placeholder-count="3">
+            <button onClick="{{t.pick}}" aria-current="{{t.on}}" style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 9px; border: 0; border-radius: 9px; text-align: left; background: {{t.bg}}; color: #1D1D1F">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0064D2" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: flex; align-items: center; gap: 6px">
+                  <span style="font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.name}}</span>
+                  <sc-if value="{{t.hasProblems}}" hint-placeholder-val="{{false}}">
+                    <span aria-label="{{t.problemsLabel}}" style="flex: none; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #B3261E; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{t.problems}}</span>
+                  </sc-if>
+                </span>
+                <span style="display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 11px; line-height: 1.35; color: {{t.fg}}">
+                  <sc-if value="{{t.ic.isSpin}}" hint-placeholder-val="{{true}}"><svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 3.5V7h3.5"></path><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20.5V17h-3.5"></path></svg></sc-if>
+                  <sc-if value="{{t.ic.isCheck}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8 5.2-5.6"></path></svg></sc-if>
+                  <sc-if value="{{t.ic.isPause}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></svg></sc-if>
+                  <sc-if value="{{t.ic.isPower}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 3v8"></path><path d="M6.3 6.8a8 8 0 1 0 11.4 0"></path></svg></sc-if>
+                  <sc-if value="{{t.ic.isAlert}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.3v.2"></path></svg></sc-if>
+                  <sc-if value="{{t.ic.isWifi}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M3 9.5a13 13 0 0 1 18 0M6.2 13a8.5 8.5 0 0 1 11.6 0M9.3 16.4a4 4 0 0 1 5.4 0M3 3l18 18"></path></svg></sc-if>
+                  <sc-if value="{{t.ic.isX}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3.5L2.5 20h19z"></path><path d="M12 10v4.5M12 17.2v.3"></path></svg></sc-if>
+                  <span>{{t.status}}</span>
+                </span>
+              </span>
+            </button>
+          </sc-for>
+          <div style="flex: 1"></div>
+          <div style="padding: 8px; font-size: 11px; line-height: 1.45; color: #5E5E63">Compte NAS et préférences générales : <a href="Settings.dc.html">Réglages…</a></div>
+        </nav>
+      </div>
+
+      <!-- ============ Détail ============ -->
+      <div style="flex: 999 1 600px; min-width: 0; padding: 18px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+
+        <sc-if value="{{otherConfirm}}" hint-placeholder-val="{{false}}">
+          <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-radius: 10px; background: #FDF1E6; color: #5C2B00">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B85600" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.3v.2"></path></svg>
+            <span style="flex: 1 1 300px"><strong>Alex attend votre confirmation</strong> · 1 204 suppressions et 12 remplacements sur le NAS.</span>
+            <button onClick="{{goConfirm}}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.18); color: #1D1D1F; font-size: 12px">Examiner</button>
+          </div>
+        </sc-if>
+
+        <!-- En-tête -->
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px">
+          <div style="flex: 1 1 260px; min-width: 0">
+            <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.2px">{{cur.name}}</h1>
+            <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 500; color: {{cur.fg}}">
+              <span style="width: 8px; height: 8px; border-radius: 4px; background: {{cur.fg}}" aria-hidden="true"></span>
+              <span>{{cur.status}}</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{headerActions}}" as="a" hint-placeholder-count="2">
+              <button onClick="{{a.run}}" style="height: 30px; padding: 0 14px; border: 0; border-radius: 15px; font-size: 13px; font-weight: 500; background: {{a.bg}}; color: {{a.fg}}; box-shadow: {{a.shadow}}">{{a.label}}</button>
+            </sc-for>
+            <button aria-label="Plus d’actions pour cette sauvegarde" title="Changer la source ou la destination…, Dupliquer, Supprimer la sauvegarde…" style="width: 30px; height: 30px; border: 0; border-radius: 15px; background: rgba(0,0,0,0.06); color: #1D1D1F; display: flex; align-items: center; justify-content: center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Source → destination -->
+        <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px">
+          <div style="flex: 1 1 260px; min-width: 0; padding: 10px 12px; border-radius: 10px; background: #F5F5F7; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.08)">
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #5E5E63">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"></rect><path d="M2 19h20"></path></svg>
+              Mac
+            </div>
+            <div class="mono" style="margin-top: 5px; font-size: 12px; line-height: 1.45; word-break: break-all; user-select: text">{{cur.src}}</div>
+            <div style="display: flex; gap: 6px; margin-top: 8px">
+              <button style="height: 22px; padding: 0 9px; border: 0; border-radius: 6px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.18); font-size: 11px; color: #1D1D1F">Copier</button>
+              <button style="height: 22px; padding: 0 9px; border: 0; border-radius: 6px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.18); font-size: 11px; color: #1D1D1F">Afficher dans le Finder</button>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: center; padding: 0 2px; color: #0064D2" aria-label="Copie du Mac vers le NAS">
+            <svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h21M16 2l7 7-7 7"></path></svg>
+          </div>
+          <div style="flex: 1 1 260px; min-width: 0; padding: 10px 12px; border-radius: 10px; background: #F5F5F7; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.08)">
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #5E5E63">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect><path d="M7.5 7.5h.01M7.5 16.5h.01"></path></svg>
+              NAS
+            </div>
+            <div class="mono" style="margin-top: 5px; font-size: 12px; line-height: 1.45; word-break: break-all; user-select: text">{{cur.dst}}</div>
+            <div style="display: flex; gap: 6px; margin-top: 8px">
+              <button style="height: 22px; padding: 0 9px; border: 0; border-radius: 6px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.18); font-size: 11px; color: #1D1D1F">Copier</button>
+              <button style="height: 22px; padding: 0 9px; border: 0; border-radius: 6px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.18); font-size: 11px; color: #1D1D1F">Ouvrir dans le Finder</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglets -->
+        <div style="display: flex; justify-content: center">
+          <div role="tablist" aria-label="Détails de la sauvegarde" style="display: flex; padding: 2px; border-radius: 16px; background: rgba(0,0,0,0.06)">
+            <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+              <button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="height: 28px; padding: 0 18px; border: 0; border-radius: 14px; font-size: 13px; display: flex; align-items: center; gap: 6px; background: {{tb.bg}}; color: #1D1D1F; font-weight: {{tb.weight}}; box-shadow: {{tb.shadow}}">
+                {{tb.label}}
+                <sc-if value="{{tb.dirty}}" hint-placeholder-val="{{false}}"><span aria-label="modifications non enregistrées" style="width: 6px; height: 6px; border-radius: 3px; background: #B85600"></span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{showDirtyBar}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 10px; background: #FFF6E0; box-shadow: inset 0 0 0 0.5px rgba(150,100,0,0.25); color: #4D3300">
+            <span style="width: 8px; height: 8px; border-radius: 4px; background: #B85600" aria-hidden="true"></span>
+            <span style="flex: 1; font-weight: 500">Non enregistré</span>
+            <button onClick="{{cancel}}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.18); color: #1D1D1F; font-size: 12px">Annuler</button>
+            <button onClick="{{save}}" style="height: 26px; padding: 0 14px; border: 0; border-radius: 13px; background: #0064D2; color: #FFFFFF; font-size: 12px; font-weight: 500">Enregistrer</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ APERÇU ============ -->
+        <sc-if value="{{isApercu}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="padding: 16px; border-radius: 12px; background: {{card.bg}}; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: flex-start; gap: 12px">
+                <span style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: #FFFFFF; color: {{card.fg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08)">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <sc-if value="{{card.ic.isMac}}" hint-placeholder-val="{{false}}"><rect x="4" y="5" width="16" height="11" rx="1.5"></rect><path d="M2 19h20"></path></sc-if>
+                    <sc-if value="{{card.ic.isNas}}" hint-placeholder-val="{{false}}"><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect><path d="M7.5 7.5h.01M7.5 16.5h.01"></path></sc-if>
+                    <sc-if value="{{card.ic.isCompare}}" hint-placeholder-val="{{true}}"><path d="M4 8h14M14 4l4 4-4 4"></path><path d="M20 16H6M10 12l-4 4 4 4"></path></sc-if>
+                    <sc-if value="{{card.ic.isLoupe}}" hint-placeholder-val="{{false}}"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.5-4.5"></path></sc-if>
+                    <sc-if value="{{card.ic.isAlert}}" hint-placeholder-val="{{false}}"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.3v.2"></path></sc-if>
+                    <sc-if value="{{card.ic.isCloud}}" hint-placeholder-val="{{false}}"><path d="M6.5 18.5h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.3a3.6 3.6 0 0 0-.1 7.2z"></path><path d="M12 10.5v5.5M9.8 13.8L12 16l2.2-2.2"></path></sc-if>
+                    <sc-if value="{{card.ic.isUp}}" hint-placeholder-val="{{false}}"><circle cx="12" cy="12" r="9"></circle><path d="M12 16.5v-9M8 11.5l4-4 4 4"></path></sc-if>
+                    <sc-if value="{{card.ic.isTrash}}" hint-placeholder-val="{{false}}"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></sc-if>
+                    <sc-if value="{{card.ic.isPause}}" hint-placeholder-val="{{false}}"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></sc-if>
+                    <sc-if value="{{card.ic.isWifi}}" hint-placeholder-val="{{false}}"><path d="M3 9.5a13 13 0 0 1 18 0M6.2 13a8.5 8.5 0 0 1 11.6 0M9.3 16.4a4 4 0 0 1 5.4 0M3 3l18 18"></path></sc-if>
+                    <sc-if value="{{card.ic.isCheck}}" hint-placeholder-val="{{false}}"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8 5.2-5.6"></path></sc-if>
+                    <sc-if value="{{card.ic.isX}}" hint-placeholder-val="{{false}}"><path d="M12 3.5L2.5 20h19z"></path><path d="M12 10v4.5M12 17.2v.3"></path></sc-if>
+                    <sc-if value="{{card.ic.isPower}}" hint-placeholder-val="{{false}}"><path d="M12 3v8"></path><path d="M6.3 6.8a8 8 0 1 0 11.4 0"></path></sc-if>
+                  </svg>
+                </span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="font-size: 15px; font-weight: 600; color: {{card.titleColor}}">{{card.title}}</div>
+                  <div style="margin-top: 3px; font-size: 12px; line-height: 1.45; color: #3A3A3C">{{card.desc}}</div>
+                </div>
+              </div>
+              <sc-if value="{{card.indet}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; flex-direction: column; gap: 5px">
+                  <div role="progressbar" aria-label="{{card.title}}" aria-busy="true" style="position: relative; height: 6px; border-radius: 3px; background: rgba(0,0,0,0.08); overflow: hidden"><span class="indet"></span></div>
+                  <div style="font-size: 11px; color: #5E5E63">{{card.indetNote}}</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{card.bar}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; flex-direction: column; gap: 5px">
+                  <div role="progressbar" aria-label="{{card.barLeft}}" aria-valuenow="{{card.barNum}}" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 3px; background: rgba(0,0,0,0.08); overflow: hidden">
+                    <div style="height: 100%; border-radius: 3px; width: {{card.barPct}}; background: {{card.barColor}}"></div>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 11px; color: #3A3A3C; font-variant-numeric: tabular-nums">
+                    <span>{{card.barLeft}}</span>
+                    <span>{{card.barRight}}</span>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{card.hasTiles}}" hint-placeholder-val="{{false}}">
+                <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+                  <sc-for list="{{card.tiles}}" as="ti" hint-placeholder-count="4">
+                    <div style="padding: 8px 10px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.06)">
+                      <div style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ti.color}}">{{ti.v}}</div>
+                      <div style="font-size: 11px; color: #5E5E63">{{ti.k}}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{card.hasFacts}}" hint-placeholder-val="{{true}}">
+                <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px">
+                  <sc-for list="{{card.facts}}" as="f" hint-placeholder-count="3">
+                    <div>
+                      <dt style="font-size: 11px; color: #5E5E63">{{f.k}}</dt>
+                      <dd style="margin: 1px 0 0; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums">{{f.v}}</dd>
+                    </div>
+                  </sc-for>
+                </dl>
+              </sc-if>
+              <sc-if value="{{card.hasPath}}" hint-placeholder-val="{{true}}">
+                <div style="padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.75)">
+                  <div style="font-size: 11px; color: #5E5E63">{{card.pathLabel}}</div>
+                  <div class="mono" style="margin-top: 2px; font-size: 12px; word-break: break-all; user-select: text">{{card.path}}</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{card.confirm}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #FFFFFF">
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px">
+                    <span><strong style="font-variant-numeric: tabular-nums">1 204</strong> suppressions</span>
+                    <span><strong style="font-variant-numeric: tabular-nums">12</strong> remplacements</span>
+                    <span style="color: #5E5E63">Seuil : 50</span>
+                  </div>
+                  <div class="mono" style="font-size: 11px; line-height: 1.6; color: #3A3A3C">
+                    <div>− Archives/2019/Photos_chantier/ (1 180 éléments)</div>
+                    <div>− Archives/2019/Notes/brouillon.md</div>
+                    <div>↻ Documents/Factures/2026-09.pdf</div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{card.hasActions}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px">
+                  <sc-for list="{{card.actions}}" as="ca" hint-placeholder-count="2">
+                    <button onClick="{{ca.run}}" style="height: 28px; padding: 0 14px; border: 0; border-radius: 14px; font-size: 12px; font-weight: 500; background: {{ca.bg}}; color: {{ca.fg}}; box-shadow: {{ca.shadow}}">{{ca.label}}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{showSteps}}" hint-placeholder-val="{{true}}">
+              <ol aria-label="Étapes d’un passage" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+                <sc-for list="{{steps}}" as="st" hint-placeholder-count="6">
+                  <li style="display: flex; flex-direction: column; gap: 6px">
+                    <span style="height: 4px; border-radius: 2px; background: {{st.bar}}"></span>
+                    <span style="font-size: 11px; line-height: 1.3; color: {{st.color}}; font-weight: {{st.weight}}">{{st.label}}</span>
+                  </li>
+                </sc-for>
+              </ol>
+            </sc-if>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 16px">
+              <section style="flex: 999 1 340px; min-width: 0">
+                <h2 style="margin: 0 0 6px; font-size: 13px; font-weight: 600">Activité récente</h2>
+                <div style="border-radius: 10px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12); overflow: hidden">
+                  <sc-for list="{{recent}}" as="r" hint-placeholder-count="4">
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-top: {{r.divider}}">
+                      <span style="width: 64px; flex: none; font-size: 11px; color: #5E5E63; font-variant-numeric: tabular-nums">{{r.time}}</span>
+                      <span style="flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.text}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+              <section style="flex: 1 1 220px">
+                <h2 style="margin: 0 0 6px; font-size: 13px; font-weight: 600">Pour cette sauvegarde</h2>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <button style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(0,0,0,0.05); color: #1D1D1F; text-align: left">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M9 11h6M9 15h6"></path></svg>
+                    <span style="flex: 1">Journal</span>
+                  </button>
+                  <button style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(0,0,0,0.05); color: #1D1D1F; text-align: left">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5L2.5 20h19z"></path><path d="M12 10v4.5M12 17.2v.3"></path></svg>
+                    <span style="flex: 1">Problèmes</span>
+                    <span style="font-size: 12px; color: {{problemsColor}}; font-weight: 600">{{problemsText}}</span>
+                  </button>
+                  <a href="Restore.dc.html" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 8px; background: rgba(0,0,0,0.05); color: #1D1D1F; text-decoration: none">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg>
+                    <span style="flex: 1">Restaurer…</span>
+                  </a>
+                </div>
+              </section>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ============ RÈGLES ============ -->
+        <sc-if value="{{isRegles}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+
+            <!-- NAS -->
+            <section aria-labelledby="r-nas" style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A3A3C" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><rect x="4" y="13" width="16" height="7" rx="1.5"></rect><path d="M7.5 7.5h.01M7.5 16.5h.01"></path></svg>
+                <h2 id="r-nas" style="margin: 0; font-size: 15px; font-weight: 600">Exclus du NAS</h2>
+                <span style="flex: 1; font-size: 12px; color: #5E5E63">{{nasScanLine}}</span>
+                <button onClick="{{scanNas}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.2), 0 1px 1.5px rgba(0,0,0,0.06); color: #1D1D1F; font-size: 12px; display: flex; align-items: center; gap: 6px">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+                  Analyser
+                </button>
+              </div>
+              <div style="border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14); overflow: hidden">
+                <sc-for list="{{nasRows}}" as="r" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 38px minmax(150px, 1.2fr) minmax(80px, 1fr) 150px 70px; align-items: center; gap: 12px; padding: 8px 12px; border-top: {{r.divider}}">
+                    <button role="switch" aria-checked="{{r.on}}" aria-label="{{r.aria}}" onClick="{{r.flip}}" style="width: 34px; height: 20px; padding: 2px; border: 0; border-radius: 10px; display: flex; justify-content: {{r.justify}}; background: {{r.track}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.25)"></span></button>
+                    <span style="min-width: 0">
+                      <span class="mono" style="display: block; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.p}}</span>
+                      <span style="display: block; font-size: 11px; color: #5E5E63">{{r.label}}</span>
+                    </span>
+                    <span style="height: 6px; border-radius: 3px; background: #EDEDF0; overflow: hidden"><span style="display: block; height: 100%; border-radius: 3px; width: {{r.w}}; background: {{r.barColor}}"></span></span>
+                    <span style="font-size: 12px; color: #3A3A3C; font-variant-numeric: tabular-nums; text-align: right">{{r.metric}}</span>
+                    <span style="display: flex; justify-content: flex-end">
+                      <sc-if value="{{r.isNew}}" hint-placeholder-val="{{false}}"><span style="font-size: 10px; font-weight: 600; color: #8A4B00; padding: 1px 6px; border-radius: 6px; background: #FFF0D6">Nouveau</span></sc-if>
+                      <sc-if value="{{r.removable}}" hint-placeholder-val="{{false}}"><button onClick="{{r.remove}}" aria-label="{{r.removeAria}}" style="width: 22px; height: 22px; border: 0; border-radius: 11px; background: transparent; color: #8E8E93; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+                    </span>
+                  </div>
+                </sc-for>
+
+                <sc-if value="{{hasNasSug}}" hint-placeholder-val="{{false}}">
+                  <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 0.5px solid rgba(0,0,0,0.1); background: #F3F7FE">
+                    <span style="flex: 1; font-size: 12px; font-weight: 600; color: #0050A8">{{nasSugTitle}}</span>
+                    <button onClick="{{addAllNas}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 12px; background: #0064D2; color: #FFFFFF; font-size: 12px; font-weight: 500">Tout exclure</button>
+                  </div>
+                  <sc-for list="{{nasSug}}" as="g" hint-placeholder-count="3">
+                    <div style="display: grid; grid-template-columns: 38px minmax(150px, 1.2fr) minmax(80px, 1fr) 150px 70px; align-items: center; gap: 12px; padding: 8px 12px; border-top: 0.5px solid rgba(0,0,0,0.06); background: #F8FAFE">
+                      <button onClick="{{g.add}}" aria-label="{{g.addAria}}" style="width: 26px; height: 26px; border: 0; border-radius: 13px; background: #0064D2; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+                      <span style="min-width: 0">
+                        <span class="mono" style="display: block; font-size: 12px; font-weight: 600">{{g.p}}</span>
+                        <span style="display: block; font-size: 11px; color: #5E5E63">{{g.label}}</span>
+                      </span>
+                      <span style="height: 6px; border-radius: 3px; background: #E3E9F4; overflow: hidden"><span style="display: block; height: 100%; border-radius: 3px; width: {{g.w}}; background: #7FA7DC"></span></span>
+                      <span style="font-size: 12px; color: #3A3A3C; font-variant-numeric: tabular-nums; text-align: right">{{g.metric}}</span>
+                      <span style="display: flex; justify-content: flex-end"><button onClick="{{g.dismiss}}" aria-label="{{g.dismissAria}}" style="height: 22px; padding: 0 6px; border: 0; background: transparent; color: #5E5E63; font-size: 11px">Ignorer</button></span>
+                    </div>
+                  </sc-for>
+                </sc-if>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-top: 0.5px solid rgba(0,0,0,0.1); background: #FAFAFB">
+                  <input class="mono" type="text" aria-label="Ajouter un motif" value="{{ruleText}}" onChange="{{setRuleText}}" placeholder="Ajouter un motif…  ex. *.log, build/" style="flex: 1 1 220px; height: 26px; box-sizing: border-box; padding: 0 8px; border: 0; border-radius: 6px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.22); font-size: 12px; background: #FFFFFF; color: #1D1D1F">
+                  <button onClick="{{addRule}}" disabled="{{addDisabled}}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; font-size: 12px; background: {{addBg}}; color: {{addFg}}">Ajouter</button>
+                  <sc-if value="{{hasRuleHint}}" hint-placeholder-val="{{false}}"><span style="flex-basis: 100%; font-size: 11px; color: {{ruleHintColor}}">{{ruleHint}}</span></sc-if>
+                  <span style="font-size: 11px; color: #8E8E93" title=".DS_Store, ._*, .Spotlight-V100/, .Trashes/, .fseventsd/, .TemporaryItems/">+ 6 fichiers système exclus d’office</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- iCloud -->
+            <section aria-labelledby="r-ic" style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A3A3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 18.5h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.3a3.6 3.6 0 0 0-.1 7.2z"></path></svg>
+                <h2 id="r-ic" style="margin: 0; font-size: 15px; font-weight: 600">Gardés hors d’iCloud</h2>
+                <span style="flex: 1 1 120px; font-size: 12px; color: #5E5E63">{{icSubline}}</span>
+                <sc-if value="{{inIcloud}}" hint-placeholder-val="{{true}}">
+                  <div role="radiogroup" aria-label="Protection iCloud" style="display: flex; padding: 2px; border-radius: 8px; background: rgba(0,0,0,0.06)">
+                    <sc-for list="{{icModes}}" as="im" hint-placeholder-count="3">
+                      <button role="radio" aria-checked="{{im.on}}" onClick="{{im.pick}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 6px; font-size: 12px; background: {{im.bg}}; color: #1D1D1F; box-shadow: {{im.shadow}}">{{im.label}}</button>
+                    </sc-for>
+                  </div>
+                  <button onClick="{{scanIc}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.2), 0 1px 1.5px rgba(0,0,0,0.06); color: #1D1D1F; font-size: 12px; display: flex; align-items: center; gap: 6px">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+                    Analyser
+                  </button>
+                </sc-if>
+              </div>
+
+              <sc-if value="{{notInIcloud}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #F5F5F7; color: #5E5E63; font-size: 12px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 18.5h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.3a3.6 3.6 0 0 0-.1 7.2z"></path><path d="M3 3l18 18"></path></svg>
+                  Ce dossier n’est pas dans iCloud Drive : rien à protéger.
+                </div>
+              </sc-if>
+
+              <sc-if value="{{inIcloud}}" hint-placeholder-val="{{true}}">
+                <div style="border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14); overflow: hidden; opacity: {{icOpacity}}">
+                  <sc-for list="{{icRows}}" as="r" hint-placeholder-count="4">
+                    <div style="display: grid; grid-template-columns: 38px minmax(150px, 1.2fr) minmax(80px, 1fr) 150px 90px; align-items: center; gap: 12px; padding: 8px 12px; border-top: {{r.divider}}">
+                      <button role="switch" aria-checked="{{r.on}}" aria-label="{{r.aria}}" onClick="{{r.flip}}" style="width: 34px; height: 20px; padding: 2px; border: 0; border-radius: 10px; display: flex; justify-content: {{r.justify}}; background: {{r.track}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.25)"></span></button>
+                      <span style="min-width: 0; display: flex; align-items: center; gap: 8px">
+                        <sc-if value="{{r.isFolder}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="#0064D2" fill-opacity="0.15" stroke="#0064D2" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></sc-if>
+                        <span style="min-width: 0">
+                          <span class="mono" style="display: block; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.p}}</span>
+                          <span style="display: block; font-size: 11px; color: #5E5E63">{{r.label}}</span>
+                        </span>
+                      </span>
+                      <span style="height: 6px; border-radius: 3px; background: #EDEDF0; overflow: hidden"><span style="display: block; height: 100%; border-radius: 3px; width: {{r.w}}; background: {{r.barColor}}"></span></span>
+                      <span style="font-size: 12px; color: #3A3A3C; font-variant-numeric: tabular-nums; text-align: right">{{r.metric}}</span>
+                      <span style="display: flex; align-items: center; justify-content: flex-end; gap: 6px">
+                        <span style="width: 7px; height: 7px; border-radius: 4px; flex: none; background: {{r.dot}}" aria-hidden="true"></span>
+                        <span style="font-size: 11px; color: {{r.statusColor}}">{{r.status}}</span>
+                        <sc-if value="{{r.removable}}" hint-placeholder-val="{{false}}"><button onClick="{{r.remove}}" aria-label="{{r.removeAria}}" style="width: 20px; height: 20px; border: 0; border-radius: 10px; background: transparent; color: #8E8E93; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+                      </span>
+                    </div>
+                  </sc-for>
+
+                  <sc-if value="{{hasIcSug}}" hint-placeholder-val="{{false}}">
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 0.5px solid rgba(0,0,0,0.1); background: #F3F7FE">
+                      <span style="flex: 1; font-size: 12px; font-weight: 600; color: #0050A8">{{icSugTitle}}</span>
+                      <button onClick="{{addAllIc}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 12px; background: #0064D2; color: #FFFFFF; font-size: 12px; font-weight: 500">Tout garder sur le Mac</button>
+                    </div>
+                    <sc-for list="{{icSug}}" as="g" hint-placeholder-count="2">
+                      <div style="display: grid; grid-template-columns: 38px minmax(150px, 1.2fr) minmax(80px, 1fr) 150px 90px; align-items: center; gap: 12px; padding: 8px 12px; border-top: 0.5px solid rgba(0,0,0,0.06); background: #F8FAFE">
+                        <button onClick="{{g.add}}" aria-label="{{g.addAria}}" style="width: 26px; height: 26px; border: 0; border-radius: 13px; background: #0064D2; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+                        <span style="min-width: 0">
+                          <span class="mono" style="display: block; font-size: 12px; font-weight: 600">{{g.p}}</span>
+                          <span style="display: block; font-size: 11px; color: #5E5E63">{{g.label}}</span>
+                        </span>
+                        <span style="height: 6px; border-radius: 3px; background: #E3E9F4; overflow: hidden"><span style="display: block; height: 100%; border-radius: 3px; width: {{g.w}}; background: #7FA7DC"></span></span>
+                        <span style="font-size: 12px; color: #3A3A3C; font-variant-numeric: tabular-nums; text-align: right">{{g.metric}}</span>
+                        <span style="display: flex; justify-content: flex-end"><button onClick="{{g.dismiss}}" aria-label="{{g.dismissAria}}" style="height: 22px; padding: 0 6px; border: 0; background: transparent; color: #5E5E63; font-size: 11px">Ignorer</button></span>
+                      </div>
+                    </sc-for>
+                  </sc-if>
+
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-top: 0.5px solid rgba(0,0,0,0.1); background: #FAFAFB">
+                    <button onClick="{{addFolder}}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.2); color: #1D1D1F; font-size: 12px; display: flex; align-items: center; gap: 6px">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0064D2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M12 10.5v5M9.5 13h5"></path></svg>
+                      Ajouter un dossier…
+                    </button>
+                    <span style="flex: 1; font-size: 11px; color: {{applyColor}}; text-align: right">{{applyLine}}</span>
+                    <sc-if value="{{hasPending}}" hint-placeholder-val="{{true}}">
+                      <button onClick="{{applyNow}}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; background: #0064D2; color: #FFFFFF; font-size: 12px; font-weight: 500">Appliquer</button>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-if>
+            </section>
+          </div>
+        </sc-if>
+
+        <!-- ============ OPTIONS ============ -->
+        <sc-if value="{{isOptions}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <section style="border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14); overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px">
+                <span style="flex: 1">Sauvegarde activée</span>
+                <button role="switch" aria-checked="{{d.enabled}}" aria-label="Sauvegarde activée" onClick="{{flipEnabled}}" style="width: 34px; height: 20px; flex: none; padding: 2px; border: 0; border-radius: 10px; display: flex; justify-content: {{enJustify}}; background: {{enTrack}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.25)"></span></button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; border-top: 0.5px solid rgba(0,0,0,0.1)">
+                <span style="flex: 1">
+                  <span style="display: block">Télécharger les fichiers iCloud manquants</span>
+                  <span style="display: block; font-size: 11px; color: #5E5E63">Sinon ils sont ignorés et signalés.</span>
+                </span>
+                <button role="switch" aria-checked="{{d.dl}}" aria-label="Télécharger les fichiers iCloud manquants" onClick="{{flipDl}}" style="width: 34px; height: 20px; flex: none; padding: 2px; border: 0; border-radius: 10px; display: flex; justify-content: {{dlJustify}}; background: {{dlTrack}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.25)"></span></button>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; padding: 8px 14px; border-top: 0.5px solid rgba(0,0,0,0.1)">
+                <label for="seuil" style="flex: 1 1 240px">
+                  <span style="display: block">Confirmer au-delà de</span>
+                  <span style="display: block; font-size: 11px; color: #5E5E63">Suppressions et remplacements sur le NAS par passage · 0 = toujours</span>
+                </label>
+                <div style="display: flex; align-items: center; border-radius: 7px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.25); overflow: hidden; background: #FFFFFF">
+                  <button onClick="{{seuilMinus}}" aria-label="Diminuer le seuil" style="width: 28px; height: 26px; border: 0; background: transparent; color: #1D1D1F; font-size: 15px">−</button>
+                  <input id="seuil" type="number" min="0" step="1" value="{{d.seuil}}" onChange="{{setSeuil}}" style="width: 56px; height: 26px; box-sizing: border-box; padding: 0 4px; border: 0; border-left: 0.5px solid rgba(0,0,0,0.15); border-right: 0.5px solid rgba(0,0,0,0.15); text-align: center; font-size: 13px; font-variant-numeric: tabular-nums">
+                  <button onClick="{{seuilPlus}}" aria-label="Augmenter le seuil" style="width: 28px; height: 26px; border: 0; background: transparent; color: #1D1D1F; font-size: 15px">+</button>
+                </div>
+              </div>
+            </section>
+
+            <div style="display: flex; align-items: center; gap: 12px; padding: 0 4px">
+              <a href="BackupDialogs.dc.html" style="height: 28px; padding: 0 14px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.2); font-size: 12px; font-weight: 500; color: #B3261E; text-decoration: none; display: flex; align-items: center">Supprimer la sauvegarde…</a>
+              <span style="font-size: 11px; color: #5E5E63">Les fichiers du Mac et du NAS sont conservés.</span>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"phase":{"editor":"enum","options":["arret","analyseMac","lectureNas","comparaison","verification","attente","icloud","envoi","suppression","pause","injoignable","ajour","probleme"],"default":"comparaison","section":"ParalaX"},"compteurs":{"editor":"boolean","default":true,"section":"Moteur"},"confirmation":{"editor":"boolean","default":false,"section":"Alex"},"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const counters = this.props.compteurs ?? true;
+    const confirmOn = this.props.confirmation ?? false;
+    const selId = s.sel || 'paralax';
+    const tab = s.tab || 'apercu';
+    const over = s.over || {};
+    const set = (patch) => this.setState(patch);
+
+    const TONE = {
+      blue: { fg: '#0064D2', bg: '#EEF4FD', title: '#1D1D1F' },
+      green: { fg: '#1E7B34', bg: '#EAF5EC', title: '#1D1D1F' },
+      orange: { fg: '#B85600', bg: '#FDF1E6', title: '#5C2B00' },
+      red: { fg: '#B3261E', bg: '#FCECEA', title: '#7A1D14' },
+      grey: { fg: '#636366', bg: '#F2F2F4', title: '#1D1D1F' }
+    };
+    const PH = {
+      arret:       { tone: 'grey', side: 'À l’arrêt', ic: 'Power', side_ic: 'Power', step: -1 },
+      analyseMac:  { tone: 'blue', side: 'Analyse du dossier Mac', ic: 'Mac', side_ic: 'Spin', step: 0, run: true },
+      lectureNas:  { tone: 'blue', side: 'Lecture des dossiers du NAS', ic: 'Nas', side_ic: 'Spin', step: 1, run: true },
+      comparaison: { tone: 'blue', side: 'Comparaison avec le NAS', ic: 'Compare', side_ic: 'Spin', step: 2, run: true },
+      verification:{ tone: 'blue', side: 'Vérification du contenu', ic: 'Loupe', side_ic: 'Spin', step: 3, run: true },
+      attente:     { tone: 'orange', side: 'Attend votre confirmation', ic: 'Alert', side_ic: 'Alert', step: 4 },
+      icloud:      { tone: 'blue', side: 'Téléchargement depuis iCloud', ic: 'Cloud', side_ic: 'Spin', step: 4, run: true },
+      envoi:       { tone: 'blue', side: 'Envoi de fichiers', ic: 'Up', side_ic: 'Spin', step: 4, run: true },
+      suppression: { tone: 'blue', side: 'Suppression de fichiers sur le NAS', ic: 'Trash', side_ic: 'Spin', step: 4, run: true },
+      pause:       { tone: 'grey', side: 'En pause', ic: 'Pause', side_ic: 'Pause', step: 4 },
+      injoignable: { tone: 'orange', side: 'NAS injoignable · nouvel essai dans 4 min', ic: 'Wifi', side_ic: 'Wifi', step: 1 },
+      ajour:       { tone: 'green', side: 'À jour', ic: 'Check', side_ic: 'Check', step: 5 },
+      probleme:    { tone: 'red', side: 'Sauvegarde bloquée', ic: 'X', side_ic: 'X', step: -1 }
+    };
+    const icFlags = (n) => ({ isSpin: n === 'Spin', isCheck: n === 'Check', isPause: n === 'Pause', isPower: n === 'Power', isAlert: n === 'Alert', isWifi: n === 'Wifi', isX: n === 'X', isMac: n === 'Mac', isNas: n === 'Nas', isCompare: n === 'Compare', isLoupe: n === 'Loupe', isCloud: n === 'Cloud', isUp: n === 'Up', isTrash: n === 'Trash' });
+
+    // ---------- Données des règles : [motif, libellé, fichiers, « fichiers », Mo, « taille », dossier choisi ?] ----------
+    const GIT = ['.git/', 'Dépôts Git · 22 dossiers', 31400, '31 400', 860, '860 Mo'];
+    const NM = ['node_modules/', 'Dépendances JS · 14 dossiers', 48210, '48 210', 1200, '1,2 Go'];
+    const BUILD = ['.build/', 'Builds Swift · 3 dossiers', 9412, '9 412', 2100, '2,1 Go'];
+    const TMP = ['*.tmp', 'Fichiers temporaires', 312, '312', 40, '40 Mo'];
+    const DD = ['DerivedData/', 'Builds Xcode · 2 dossiers', 22870, '22 870', 3400, '3,4 Go'];
+    const DATA = {
+      paralax: {
+        nas: [GIT, NM, BUILD, TMP], nasOn: { '.git/': false, 'node_modules/': true, '.build/': true, '*.tmp': true },
+        nasSug: [DD, ['History/', 'Historique Altium · 9 dossiers', 4800, '4 800', 900, '900 Mo'], ['__pycache__/', 'Cache Python · 41 dossiers', 6120, '6 120', 58, '58 Mo']],
+        ic: [GIT, NM, BUILD, ['Clients/', 'Dossier choisi', 2310, '2 310', 18400, '18,4 Go', true]], applied: ['.git/', 'node_modules/'],
+        icSug: [['Simulations/LTspice/', 'Volumineux · résultats de simulation', 640, '640', 12600, '12,6 Go', true], DD]
+      },
+      esd: {
+        nas: [GIT, NM, TMP], nasOn: { '.git/': false, 'node_modules/': true, '*.tmp': true },
+        nasSug: [['.pio/', 'PlatformIO · 2 dossiers', 12400, '12 400', 1800, '1,8 Go'], ['build/', 'Sorties de compilation · 4 dossiers', 3100, '3 100', 420, '420 Mo']],
+        ic: [], applied: [], icSug: []
+      },
+      alex: {
+        nas: [['Library/', 'Bibliothèque macOS', 412000, '412 000', 38000, '38 Go'], GIT, NM, BUILD, TMP], nasOn: { 'Library/': true, '.git/': false, 'node_modules/': true, '.build/': true, '*.tmp': true },
+        nasSug: [['.cache/', 'Caches · 1 dossier', 18200, '18 200', 2300, '2,3 Go'], ['.npm/', 'Cache npm · 1 dossier', 9800, '9 800', 640, '640 Mo']],
+        ic: [GIT, NM, ['Documents/Clients/', 'Dossier choisi', 2310, '2 310', 18400, '18,4 Go', true]], applied: ['.git/', 'node_modules/', 'Documents/Clients/'],
+        icSug: [['Desktop/Captures/', 'Volumineux · captures d’écran', 1900, '1 900', 7400, '7,4 Go', true]]
+      }
+    };
+    const PICKED = ['Archives/', 'Dossier choisi', 540, '540', 6200, '6,2 Go', true];
+
+    const NASP = 'nas.local › /volume1/Sauvegardes/MacBook-Pro/';
+    const TASKS = [
+      { id: 'paralax', name: 'ParalaX', src: '/Users/alex/Library/Mobile Documents/com~apple~CloudDocs/ParalaX', dst: NASP + 'ParalaX', inIcloud: true, problems: 0 },
+      { id: 'esd', name: 'ESD', src: '/Users/alex/Projets/ESD', dst: NASP + 'ESD', inIcloud: false, problems: 0 },
+      { id: 'alex', name: 'Alex', src: '/Users/alex', dst: NASP + 'Alex', inIcloud: true, problems: 2 }
+    ];
+    const basePhase = (t) => t.id === 'paralax' ? (this.props.phase || 'comparaison') : (t.id === 'esd' ? 'ajour' : (confirmOn ? 'attente' : 'suppression'));
+    const phaseOf = (t) => over[t.id] || basePhase(t);
+
+    const tasks = TASKS.map((t) => {
+      const ph = PH[phaseOf(t)] || PH.comparaison;
+      const on = t.id === selId;
+      return { name: t.name, on: on, status: ph.side, fg: TONE[ph.tone].fg, ic: icFlags(ph.side_ic),
+        problems: String(t.problems), hasProblems: t.problems > 0, problemsLabel: t.problems + ' problèmes',
+        bg: on ? 'rgba(0,0,0,0.09)' : 'transparent', pick: () => set({ sel: t.id, ruleText: '' }) };
+    });
+
+    const T = TASKS.find((t) => t.id === selId) || TASKS[0];
+    const D = DATA[T.id];
+    const phase = phaseOf(T);
+    const P = PH[phase] || PH.comparaison;
+    const tone = TONE[P.tone];
+    const cur = { name: T.name, src: T.src, dst: T.dst, status: P.side, fg: tone.fg };
+
+    // ---------- Brouillon / enregistré ----------
+    const allOn = (list) => { const o = {}; list.forEach((a) => { o[a[0]] = true; }); return o; };
+    const baseCfg = { nasList: D.nas.map((a) => a[0]), nasOn: D.nasOn, icList: D.ic.map((a) => a[0]), icOn: allOn(D.ic), ic: 'auto', enabled: true, dl: T.id !== 'alex', seuil: 50 };
+    const saved = (s.saved && s.saved[T.id]) || baseCfg;
+    const d = (s.draft && s.draft[T.id]) || saved;
+    const setDraft = (patch) => set({ draft: Object.assign({}, s.draft, { [T.id]: Object.assign({}, d, patch) }) });
+    const J = JSON.stringify;
+    const rulesDirty = J(d.nasList) !== J(saved.nasList) || J(d.nasOn) !== J(saved.nasOn) || J(d.icList) !== J(saved.icList) || J(d.icOn) !== J(saved.icOn) || d.ic !== saved.ic;
+    const optsDirty = d.enabled !== saved.enabled || d.dl !== saved.dl || String(d.seuil) !== String(saved.seuil);
+    const dirty = rulesDirty || optsDirty;
+
+    // ---------- En-tête ----------
+    const btn = (label, run, kind) => ({ label: label, run: run,
+      bg: kind === 'primary' ? '#0064D2' : (kind === 'danger' ? '#FFFFFF' : 'rgba(0,0,0,0.06)'),
+      fg: kind === 'primary' ? '#FFFFFF' : (kind === 'danger' ? '#B3261E' : '#1D1D1F'),
+      shadow: kind === 'danger' ? '0 0 0 0.5px rgba(0,0,0,0.18)' : 'none' });
+    const goPhase = (p) => () => set({ over: Object.assign({}, over, { [T.id]: p }) });
+    const modify = () => set({ tab: 'regles' });
+    let headerActions;
+    if (P.run || phase === 'attente') headerActions = [btn('Suspendre', goPhase('pause')), btn('Modifier', modify)];
+    else if (phase === 'pause') headerActions = [btn('Reprendre', goPhase('envoi'), 'primary'), btn('Modifier', modify)];
+    else if (phase === 'arret') headerActions = [btn('Démarrer', goPhase('analyseMac'), 'primary'), btn('Modifier', modify)];
+    else if (phase === 'injoignable' || phase === 'probleme') headerActions = [btn('Réessayer', goPhase('lectureNas'), 'primary'), btn('Modifier', modify)];
+    else headerActions = [btn('Démarrer', goPhase('analyseMac'), 'primary'), btn('Modifier', modify)];
+
+    // ---------- Carte d'aperçu ----------
+    const F = (k, v) => ({ k: k, v: v });
+    const tile = (v, k, muted) => ({ v: v, k: k, color: muted ? '#8E8E93' : '#1D1D1F' });
+    const base = { ic: icFlags(P.ic), fg: tone.fg, bg: tone.bg, titleColor: tone.title, indet: false, indetNote: '', bar: false, barPct: '0%', barNum: 0, barLeft: '', barRight: '', barColor: tone.fg, tiles: [], facts: [], path: '', pathLabel: '', confirm: false, actions: [] };
+    const scanNote = counters ? 'Total inconnu pendant cette phase : compte réel, sans pourcentage.' : 'Pas encore de compteur pour cette phase : Relais montre l’activité tant qu’elle se poursuit.';
+    const C = {
+      arret: { title: 'À l’arrêt', desc: 'Tâche enregistrée mais désactivée.', facts: [F('Dernière sauvegarde', '2 oct. 2026, 18:40')], actions: [btn('Activer et démarrer', goPhase('analyseMac'), 'primary')] },
+      analyseMac: { title: 'Analyse du dossier Mac', desc: 'Liste des éléments du dossier source. Rien n’est encore envoyé.', indet: true,
+        facts: counters ? [F('Temps écoulé', '1 min 48 s'), F('Éléments examinés', '18 342'), F('Dernière activité', 'il y a 1 s')] : [F('Temps écoulé', '1 min 48 s'), F('Dernière activité', 'il y a 1 s')],
+        path: counters ? 'Firmware/STM32/Drivers/CMSIS/Include' : '', pathLabel: 'Dossier en cours' },
+      lectureNas: { title: 'Lecture des dossiers du NAS', desc: 'Relais lit ce qui se trouve déjà sur le NAS.', indet: true,
+        facts: counters ? [F('Temps écoulé', '42 s'), F('Dossiers lus', '1 206'), F('Dernière activité', 'il y a 2 s')] : [F('Temps écoulé', '42 s'), F('Dernière activité', 'il y a 2 s')],
+        path: counters ? '/volume1/Sauvegardes/MacBook-Pro/ParalaX/Hardware/Prototype' : '', pathLabel: 'Dossier du NAS en cours' },
+      comparaison: { title: 'Comparaison avec le NAS', desc: 'Relais décide quoi envoyer, remplacer ou supprimer. Rien n’est encore envoyé.', indet: true,
+        facts: counters ? [F('Temps écoulé', '3 min 12 s'), F('Éléments comparés', '48 213'), F('Différences trouvées', '126'), F('Dernière activité', 'il y a 1 s')] : [F('Temps écoulé', '3 min 12 s'), F('Dernière activité', 'il y a 1 s')],
+        path: counters ? 'Hardware/Prototype/PCB_alim_v3.PcbDoc' : '', pathLabel: 'Élément en cours' },
+      verification: counters
+        ? { title: 'Vérification du contenu', desc: 'Même taille et même date des deux côtés : Relais lit le contenu pour trancher.', bar: true, barNum: 39, barPct: '39%', barLeft: '18 fichiers sur 46', barRight: '412 Mo lus sur 1,1 Go',
+            facts: [F('Temps écoulé', '52 s'), F('Dernière activité', 'il y a 1 s')], path: 'Hardware/Simulations/LTspice/buck_48V.raw', pathLabel: 'Fichier en cours' }
+        : { title: 'Vérification du contenu', desc: 'Même taille et même date des deux côtés : Relais lit le contenu pour trancher.', indet: true, facts: [F('Temps écoulé', '52 s'), F('Dernière activité', 'il y a 1 s')] },
+      attente: { title: 'En attente de votre confirmation', desc: 'Au-delà de votre seuil. Rien n’a encore été supprimé ni remplacé.', confirm: true,
+        actions: [btn('Voir la liste', () => {}), btn('Suspendre', goPhase('pause')), btn('Autoriser 1 216 opérations', goPhase('suppression'), 'danger')] },
+      icloud: { title: 'Téléchargement depuis iCloud', desc: 'Fichier absent du Mac, téléchargé avant l’envoi.', bar: true, barNum: 44, barPct: '44%', barLeft: '182 Mo sur 412 Mo', barRight: '24 Mo/s · environ 10 s',
+        facts: [F('Fichiers iCloud restants', '3'), F('Temps écoulé', '46 s')], path: 'Documentation/Datasheets_STM32.zip', pathLabel: 'Fichier téléchargé' },
+      envoi: { title: 'Envoi des fichiers', desc: 'Application des différences trouvées.', bar: true, barNum: 39, barPct: '39%', barLeft: '2,4 Go sur 6,1 Go', barRight: '38 Mo/s · environ 2 min',
+        tiles: [tile('1 204 / 3 410', 'Fichiers envoyés'), tile('86', 'Dossiers créés'), tile('12', 'Remplacements'), tile('0', 'Suppressions', true)],
+        facts: [F('Temps écoulé', '1 min 05 s')], path: 'Hardware/Prototype/Gerber/alim_v3.zip', pathLabel: 'Fichier en cours' },
+      suppression: { title: 'Suppression sur le NAS', desc: 'Retrait des éléments absents du Mac. Le Mac n’est pas touché.', bar: true, barNum: 26, barPct: '26%', barLeft: '312 suppressions sur 1 204', barRight: 'Aucune donnée transférée',
+        tiles: [tile('312 / 1 204', 'Suppressions'), tile('12 / 12', 'Remplacements'), tile('0', 'Fichiers envoyés', true), tile('0', 'Dossiers créés', true)],
+        facts: [F('Temps écoulé', '38 s'), F('Dernière activité', 'il y a 1 s')], path: 'Archives/2019/Photos_chantier/IMG_2041.HEIC', pathLabel: 'Suppression en cours' },
+      pause: { title: 'En pause', desc: 'Suspendue à 14:02 pendant l’envoi. Reprendra au même endroit.', facts: [F('Déjà envoyé', '1 204 fichiers · 2,4 Go'), F('Reste', '2 206 fichiers')], actions: [btn('Reprendre', goPhase('envoi'), 'primary')] },
+      injoignable: { title: 'NAS injoignable', desc: 'nas.local ne répond pas depuis 14:21. Nouvel essai automatique.', facts: [F('Nouvelle tentative', 'dans 3 min 40 s'), F('Tentatives', '3'), F('Dernier contact', '14:20')], actions: [btn('Réessayer maintenant', goPhase('lectureNas'), 'primary')] },
+      ajour: { title: 'À jour', desc: 'Le NAS correspond au Mac pour ce dossier.', facts: [F('Dernière sauvegarde', 'aujourd’hui, 13:58'), F('Durée', '4 min 12 s'), F('Éléments vérifiés', '3 410'), F('Transferts', 'aucun')] },
+      probleme: { title: 'Sauvegarde bloquée', desc: 'Le NAS refuse l’écriture dans la destination (autorisation refusée). Rien n’a été modifié.', facts: [F('Depuis', '13:12'), F('Erreur', 'EACCES · SMB')], actions: [btn('Voir les problèmes', () => {}), btn('Réessayer', goPhase('lectureNas'), 'primary')] }
+    };
+    const c = Object.assign({}, base, C[phase] || C.comparaison);
+    if (c.indet) c.indetNote = scanNote;
+    c.hasTiles = c.tiles.length > 0; c.hasFacts = c.facts.length > 0; c.hasPath = !!c.path; c.hasActions = c.actions.length > 0;
+
+    const STEP_LABELS = ['Analyse du Mac', 'Lecture du NAS', 'Comparaison', 'Vérification', 'Transferts', 'À jour'];
+    const steps = STEP_LABELS.map((label, i) => {
+      const done = i < P.step || P.step === 5;
+      const now = i === P.step && P.step !== 5;
+      return { label: label, bar: done ? '#0064D2' : (now ? tone.fg : '#E0E0E5'), color: now ? '#1D1D1F' : (done ? '#3A3A3C' : '#8E8E93'), weight: now ? '600' : '400' };
+    });
+    const RECENT = {
+      paralax: [['14:31', 'Comparaison démarrée'], ['14:28', 'Analyse du Mac terminée · 52 118 éléments'], ['13:58', 'Passage terminé · 41 fichiers envoyés, 2 remplacements'], ['hier', 'Règle ajoutée : Exports/Gerber/']],
+      esd: [['13:58', 'Passage terminé · aucun transfert'], ['09:12', 'Passage terminé · 6 fichiers envoyés'], ['hier', 'Passage terminé · 1 dossier créé']],
+      alex: [['14:30', 'Suppressions autorisées (1 216 opérations)'], ['14:29', 'Confirmation demandée · seuil de 50 dépassé'], ['14:12', '2 problèmes : fichiers verrouillés dans Library/Mail'], ['hier', 'Passage terminé · 380 fichiers envoyés']]
+    };
+    const recent = (RECENT[T.id] || []).map((r, i) => ({ time: r[0], text: r[1], divider: i === 0 ? 'none' : '0.5px solid rgba(0,0,0,0.08)' }));
+
+    // ---------- Règles ----------
+    const lookup = {};
+    [].concat(D.nas, D.nasSug, D.ic, D.icSug, [PICKED]).forEach((a) => { lookup[a[0]] = a; });
+    const info = (p) => lookup[p] || [p, 'Motif ajouté à la main', 0, '', 0, ''];
+    const pct = (v, max) => (max > 0 ? Math.max(3, Math.round((v / max) * 100)) : 0) + '%';
+    const sw = (on) => ({ justify: on ? 'flex-end' : 'flex-start', track: on ? '#0064D2' : '#D1D1D6' });
+    const scanned = s.scanned || {};
+    const dismissed = s.dismissed || {};
+    const divider = (i) => (i === 0 ? 'none' : '0.5px solid rgba(0,0,0,0.07)');
+
+    // NAS : barres = nombre de fichiers
+    const nasSugList = scanned[T.id + ':nas'] ? D.nasSug.filter((a) => d.nasList.indexOf(a[0]) < 0 && !dismissed[T.id + ':nas:' + a[0]]) : [];
+    const nasMax = Math.max.apply(null, [1].concat(d.nasList.map((p) => info(p)[2]), nasSugList.map((a) => a[2])));
+    const nasRows = d.nasList.map((p, i) => {
+      const a = info(p); const on = !!d.nasOn[p]; const isNew = saved.nasList.indexOf(p) < 0; const custom = !lookup[p];
+      return Object.assign({ p: p, label: a[1], on: on, aria: 'Exclure ' + p + ' du NAS',
+        metric: a[3] ? a[3] + ' fichiers · ' + a[5] : 'non analysé', w: pct(a[2], nasMax), barColor: on ? '#0064D2' : '#C7C7CC',
+        isNew: isNew, removable: custom || isNew, removeAria: 'Retirer ' + p, divider: divider(i),
+        flip: () => setDraft({ nasOn: Object.assign({}, d.nasOn, { [p]: !on }) }),
+        remove: () => setDraft({ nasList: d.nasList.filter((x) => x !== p) }) }, sw(on));
+    });
+    const addNas = (ps) => { const add = ps.filter((p) => d.nasList.indexOf(p) < 0); const on = Object.assign({}, d.nasOn); add.forEach((p) => { on[p] = true; }); setDraft({ nasList: d.nasList.concat(add), nasOn: on }); };
+    const nasSug = nasSugList.map((a) => ({ p: a[0], label: a[1], metric: a[3] + ' fichiers · ' + a[5], w: pct(a[2], nasMax),
+      addAria: 'Exclure ' + a[0], dismissAria: 'Ignorer la suggestion ' + a[0],
+      add: () => addNas([a[0]]), dismiss: () => set({ dismissed: Object.assign({}, dismissed, { [T.id + ':nas:' + a[0]]: true }) }) }));
+    const nasScanLine = scanned[T.id + ':nas'] ? (nasSug.length ? 'Analysé à l’instant' : 'Analysé à l’instant · rien de plus à suggérer') : 'Dernière analyse : hier';
+
+    // Saisie manuelle (secondaire)
+    const kindOf = (p) => {
+      const isDir = p.endsWith('/'); const inner = isDir ? p.slice(0, -1) : p;
+      if (inner.includes('/')) return 'chemin relatif à la source';
+      if (isDir) return 'dossier, à tout niveau';
+      return /[*?]/.test(inner) ? 'motif de nom, à tout niveau' : 'nom exact, à tout niveau';
+    };
+    const ruleText = s.ruleText || '';
+    const rt = ruleText.trim();
+    let ruleHint = ''; let ruleHintColor = '#5E5E63'; let canAdd = false;
+    if (rt) {
+      if (rt.startsWith('!')) { ruleHint = 'La négation (!) n’est pas prise en charge.'; ruleHintColor = '#B3261E'; }
+      else if (d.nasList.indexOf(rt) >= 0) { ruleHint = 'Déjà dans la liste.'; ruleHintColor = '#B85600'; }
+      else { ruleHint = 'Lu comme : ' + kindOf(rt) + '.'; canAdd = true; }
+    }
+
+    // iCloud : barres = taille
+    const icMode = d.ic;
+    const icActive = T.inIcloud && icMode !== 'off';
+    const applied = s.applied && s.applied[T.id];
+    const icSugList = scanned[T.id + ':ic'] ? D.icSug.filter((a) => d.icList.indexOf(a[0]) < 0 && !dismissed[T.id + ':ic:' + a[0]]) : [];
+    const icMax = Math.max.apply(null, [1].concat(d.icList.map((p) => info(p)[4]), icSugList.map((a) => a[4])));
+    let pending = 0;
+    const icRows = d.icList.map((p, i) => {
+      const a = info(p); const on = !!d.icOn[p]; const isNew = saved.icList.indexOf(p) < 0;
+      const isApplied = applied || (D.applied.indexOf(p) >= 0 && !isNew);
+      let status, statusColor, dot;
+      if (!on) { status = 'Synchronisé'; statusColor = '#5E5E63'; dot = '#C7C7CC'; }
+      else if (!icActive) { status = 'Désactivée'; statusColor = '#5E5E63'; dot = '#C7C7CC'; }
+      else if (isApplied) { status = 'Sur le Mac'; statusColor = '#1E7B34'; dot = '#2BA14A'; }
+      else { status = 'En attente'; statusColor = '#8A4B00'; dot = '#E08A00'; pending++; }
+      return Object.assign({ p: p, label: a[1], on: on, aria: 'Garder ' + p + ' hors d’iCloud', isFolder: !!a[6],
+        metric: a[5] + ' · ' + a[3] + ' fichiers', w: pct(a[4], icMax), barColor: on ? '#0064D2' : '#C7C7CC',
+        status: status, statusColor: statusColor, dot: dot, removable: !!a[6] || isNew, removeAria: 'Retirer ' + p, divider: divider(i),
+        flip: () => setDraft({ icOn: Object.assign({}, d.icOn, { [p]: !on }) }),
+        remove: () => setDraft({ icList: d.icList.filter((x) => x !== p) }) }, sw(on));
+    });
+    const addIc = (ps) => { const add = ps.filter((p) => d.icList.indexOf(p) < 0); const on = Object.assign({}, d.icOn); add.forEach((p) => { on[p] = true; }); setDraft({ icList: d.icList.concat(add), icOn: on }); };
+    const icSug = icSugList.map((a) => ({ p: a[0], label: a[1], metric: a[5] + ' · ' + a[3] + ' fichiers', w: pct(a[4], icMax),
+      addAria: 'Garder ' + a[0] + ' hors d’iCloud', dismissAria: 'Ignorer la suggestion ' + a[0],
+      add: () => addIc([a[0]]), dismiss: () => set({ dismissed: Object.assign({}, dismissed, { [T.id + ':ic:' + a[0]]: true }) }) }));
+    const MODES = [['auto', 'Auto'], ['on', 'Activée'], ['off', 'Désactivée']];
+    const icModes = MODES.map((m) => ({ label: m[1], on: icMode === m[0], bg: icMode === m[0] ? '#FFFFFF' : 'transparent',
+      shadow: icMode === m[0] ? '0 0 0 0.5px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08)' : 'none', pick: () => setDraft({ ic: m[0] }) }));
+    const applyLine = !icActive ? 'Protection désactivée : iCloud synchronise tout.' : (pending ? pending + ' en attente · appliqué après l’enregistrement ou maintenant' : (applied ? 'Appliqué à l’instant' : 'Tout est appliqué'));
+
+    const tabs = [['apercu', 'Aperçu', false], ['regles', 'Règles', rulesDirty], ['options', 'Options', optsDirty]].map((x) => ({
+      label: x[1], on: tab === x[0], dirty: x[2], bg: tab === x[0] ? '#FFFFFF' : 'transparent', weight: tab === x[0] ? '600' : '400',
+      shadow: tab === x[0] ? '0 0 0 0.5px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08)' : 'none', pick: () => set({ tab: x[0] })
+    }));
+    const en = sw(d.enabled), dl = sw(d.dl);
+    const seuilN = parseInt(d.seuil, 10) || 0;
+
+    return {
+      tasks: tasks, cur: cur, headerActions: headerActions, tabs: tabs,
+      isApercu: tab === 'apercu', isRegles: tab === 'regles', isOptions: tab === 'options',
+      card: c, steps: steps, showSteps: P.step >= 0, recent: recent,
+      problemsText: T.problems > 0 ? String(T.problems) : 'Aucun', problemsColor: T.problems > 0 ? '#B3261E' : '#5E5E63',
+      otherConfirm: confirmOn && T.id !== 'alex' && !over.alex,
+      goConfirm: () => set({ sel: 'alex', tab: 'apercu' }),
+      dirty: dirty, showDirtyBar: dirty && tab !== 'apercu',
+      cancel: () => set({ draft: Object.assign({}, s.draft, { [T.id]: null }), ruleText: '' }),
+      save: () => set({ saved: Object.assign({}, s.saved, { [T.id]: d }), draft: Object.assign({}, s.draft, { [T.id]: null }) }),
+      d: d,
+      nasRows: nasRows, nasSug: nasSug, hasNasSug: nasSug.length > 0,
+      nasSugTitle: nasSug.length + (nasSug.length > 1 ? ' dossiers remplis de petits fichiers' : ' dossier rempli de petits fichiers'),
+      addAllNas: () => addNas(nasSug.map((g) => g.p)), nasScanLine: nasScanLine,
+      scanNas: () => set({ scanned: Object.assign({}, scanned, { [T.id + ':nas']: true }) }),
+      ruleText: ruleText, ruleHint: ruleHint, ruleHintColor: ruleHintColor, hasRuleHint: !!ruleHint,
+      setRuleText: (e) => this.setState({ ruleText: e.target.value }),
+      addRule: () => { if (canAdd) { this.setState({ ruleText: '' }); addNas([rt]); } },
+      addDisabled: !canAdd, addBg: canAdd ? '#0064D2' : '#E5E5EA', addFg: canAdd ? '#FFFFFF' : '#8E8E93',
+      inIcloud: T.inIcloud, notInIcloud: !T.inIcloud,
+      icSubline: T.inIcloud ? 'Restent sur le Mac, toujours sauvegardables sur le NAS' : '',
+      icModes: icModes, icRows: icRows, icSug: icSug, hasIcSug: icSug.length > 0,
+      icSugTitle: icSug.length + (icSug.length > 1 ? ' suggestions' : ' suggestion'),
+      addAllIc: () => addIc(icSug.map((g) => g.p)),
+      scanIc: () => set({ scanned: Object.assign({}, scanned, { [T.id + ':ic']: true }) }),
+      addFolder: () => addIc(['Archives/']),
+      icOpacity: icActive ? '1' : '0.5',
+      hasPending: icActive && pending > 0, applyLine: applyLine, applyColor: applied && !pending ? '#1E7B34' : '#5E5E63',
+      applyNow: () => set({ applied: Object.assign({}, s.applied, { [T.id]: true }) }),
+      flipEnabled: () => setDraft({ enabled: !d.enabled }), enJustify: en.justify, enTrack: en.track,
+      flipDl: () => setDraft({ dl: !d.dl }), dlJustify: dl.justify, dlTrack: dl.track,
+      setSeuil: (e) => setDraft({ seuil: e.target.value.replace(/[^0-9]/g, '') }),
+      seuilMinus: () => setDraft({ seuil: String(Math.max(0, seuilN - 10)) }),
+      seuilPlus: () => setDraft({ seuil: String(seuilN + 10) })
+    };
+  }
+}
+</script>
+</body>
+</html>

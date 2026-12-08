@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relais — icône de barre d’état</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0064D2}a:hover{color:#004FA8}
+</style>
+</helmet>
+<div style="width: 760px; height: 420px; box-sizing: border-box; padding: 36px 40px; background: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; color: #1D1D1F; display: flex; flex-direction: column; gap: 22px">
+  <div>
+    <div style="font-size: 20px; font-weight: 600">Icône de barre d’état</div>
+    <div style="font-size: 13px; color: #5E5E63; margin-top: 4px">Image modèle (template) 18 pt, monochrome : macOS la teinte seul selon le fond de la barre des menus.</div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{states}}" as="s" hint-placeholder-count="5">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 44px; border-radius: 10px; background: #E6E8EE; color: #1D1D1F; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 18.5h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.3a3.6 3.6 0 0 0-.1 7.2z"></path><sc-if value="{{s.ok}}" hint-placeholder-val="{{false}}"><path d="M9.6 14.4l1.8 1.8 3.2-3.4"></path></sc-if><sc-if value="{{s.sync}}" hint-placeholder-val="{{true}}"><path d="M9.6 14.2a2.5 2.5 0 0 1 4.5-1.4M14.4 14.6a2.5 2.5 0 0 1-4.5 1.4"></path></sc-if><sc-if value="{{s.pause}}" hint-placeholder-val="{{false}}"><path d="M10.6 12.6v3.4M13.4 12.6v3.4"></path></sc-if><sc-if value="{{s.err}}" hint-placeholder-val="{{false}}"><path d="M12 11.8v2.6M12 16.4v.2"></path></sc-if><sc-if value="{{s.off}}" hint-placeholder-val="{{false}}"><path d="M4 4l16 16"></path></sc-if></svg>
+        </div>
+        <div style="height: 44px; border-radius: 10px; background: #262A33; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 18.5h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 11.3a3.6 3.6 0 0 0-.1 7.2z"></path><sc-if value="{{s.ok}}" hint-placeholder-val="{{false}}"><path d="M9.6 14.4l1.8 1.8 3.2-3.4"></path></sc-if><sc-if value="{{s.sync}}" hint-placeholder-val="{{true}}"><path d="M9.6 14.2a2.5 2.5 0 0 1 4.5-1.4M14.4 14.6a2.5 2.5 0 0 1-4.5 1.4"></path></sc-if><sc-if value="{{s.pause}}" hint-placeholder-val="{{false}}"><path d="M10.6 12.6v3.4M13.4 12.6v3.4"></path></sc-if><sc-if value="{{s.err}}" hint-placeholder-val="{{false}}"><path d="M12 11.8v2.6M12 16.4v.2"></path></sc-if><sc-if value="{{s.off}}" hint-placeholder-val="{{false}}"><path d="M4 4l16 16"></path></sc-if></svg>
+        </div>
+        <div style="font-size: 13px; font-weight: 600; margin-top: 2px">{{s.label}}</div>
+        <div style="font-size: 11px; line-height: 1.4; color: #5E5E63">{{s.desc}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="font-size: 11px; color: #5E5E63">L’icône s’anime seulement pendant un transfert (rotation lente des flèches, 1 tour / 2 s) et respecte « Réduire les animations ».</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mk = (k, label, desc) => ({ label: label, desc: desc, ok: k === 'ok', sync: k === 'sync', pause: k === 'pause', err: k === 'err', off: k === 'off' });
+    return {
+      states: [
+        mk('ok', 'À jour', 'Rien en attente.'),
+        mk('sync', 'Synchronisation', 'Transfert en cours, montant ou descendant.'),
+        mk('pause', 'En pause', 'Suspendue par l’utilisateur ou planifiée.'),
+        mk('err', 'Attention', 'Conflit, quota ou erreur d’accès à traiter.'),
+        mk('off', 'Hors ligne', 'NAS injoignable, reprise automatique.')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
